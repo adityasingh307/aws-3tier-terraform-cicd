@@ -1,4 +1,4 @@
-# Terraform local plugins and state files (may contain secrets)
+# Terraform
 **/.terraform/*
 *.tfstate
 *.tfstate.*
@@ -14,10 +14,7 @@ override.tf.json
 .terraformrc
 terraform.rc
 
-# Private local interview notes (never push to public repo)
-interview-notes.md
-
-# OS / Editor junk
+# Local & Editor
 .DS_Store
 .vscode/
 .idea/

@@ -11,7 +11,6 @@ provider "aws" {
   region = "ap-south-1"
 }
 
-# Automatically fetches AWS Account ID so we never hardcode it in public GitHub
 data "aws_caller_identity" "current" {}
 
 resource "aws_s3_bucket" "tfstate" {
