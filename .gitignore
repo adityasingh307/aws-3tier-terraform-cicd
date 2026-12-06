@@ -1,0 +1,23 @@
+# Terraform local plugins and state files (may contain secrets)
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.lock.hcl.bak
+.terraformrc
+terraform.rc
+
+# Private local interview notes (never push to public repo)
+interview-notes.md
+
+# OS / Editor junk
+.DS_Store
+.vscode/
+.idea/
