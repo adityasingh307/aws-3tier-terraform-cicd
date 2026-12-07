@@ -1,7 +1,7 @@
-variable "github_repo" {
-  description = "GitHub repository allowed to assume the OIDC role (owner/repo)"
+variable "github_oidc_sub" {
+  description = "Immutable GitHub OIDC subject pattern allowed to assume the role"
   type        = string
-  default     = "adityasingh307/aws-3tier-terraform-cicd"
+  default     = "repo:adityasingh307@58599892/aws-3tier-terraform-cicd@1485569345:*"
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
@@ -31,7 +31,7 @@ resource "aws_iam_role" "github_actions" {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           }
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:*"
+            "token.actions.githubusercontent.com:sub" = var.github_oidc_sub
           }
         }
       }
