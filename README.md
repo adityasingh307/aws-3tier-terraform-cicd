@@ -13,29 +13,41 @@ I built this to practice running infrastructure the way teams actually do it: no
 The stack splits AWS networking into three separate layers across two Availability Zones (`ap-south-1a` and `ap-south-1b`):
 
 ```mermaid
-flowchart TB
-    User([Browser / curl]) -->|HTTP :80| ALB[Application Load Balancer<br/>Public Subnets]
+---
+config:
+  htmlLabels: false
+  flowchart:
+    htmlLabels: false
+---
+flowchart LR
+    User(["Browser / curl"]) -->|HTTP :80| ALB
 
-    subgraph VPC["VPC (ap-south-1 · 2 AZs)"]
+    subgraph VPC["VPC (ap-south-1, 2 AZs)"]
+        direction LR
+
         subgraph Public["Public Subnets"]
-            ALB
-            NAT[NAT Gateway<br/>1 in dev · 2 in prod]
+            direction TB
+            ALB["Application<br/>Load Balancer"]
+            NAT["NAT Gateway<br/>1 dev / 2 prod"]
         end
 
         subgraph PrivateApp["Private App Subnets"]
-            ASG[EC2 Auto Scaling Group<br/>70% CPU Scaling · No Public IP]
+            direction TB
+            ASG["EC2 Auto Scaling<br/>70% CPU target<br/>No public IP"]
         end
 
         subgraph PrivateDB["Private DB Subnets"]
-            RDS[(RDS PostgreSQL 18<br/>Encrypted · No Public Access)]
+            direction TB
+            RDS[("RDS PostgreSQL 18<br/>Encrypted<br/>Private only")]
         end
     end
 
     ALB -->|HTTP| ASG
     ASG -->|TCP :5432| RDS
     ASG -.->|Outbound HTTPS| NAT
-    SSM([AWS SSM Session Manager]) -.->|Shell Access| ASG
-    SM([AWS Secrets Manager]) -.->|DB Password| RDS
+
+    SSM(["AWS SSM<br/>Session Manager"]) -.->|Shell access| ASG
+    SM(["AWS Secrets<br/>Manager"]) -.->|DB password| RDS
 ```
 
 **Request flow:**
