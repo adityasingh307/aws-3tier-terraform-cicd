@@ -23,7 +23,8 @@ provider "aws" {
   default_tags {
     tags = {
       Project     = "aws-3tier-terraform-cicd"
-      Environment = "prod"
+      Environment = "Prod"
+      Service     = "3tier-web-app"
       ManagedBy   = "terraform"
     }
   }
