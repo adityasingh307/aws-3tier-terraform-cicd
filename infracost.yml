@@ -4,3 +4,5 @@ currency: USD
 projects:
   - path: envs/dev
     name: aws-3tier-dev
+  - path: envs/prod
+    name: aws-3tier-prod
