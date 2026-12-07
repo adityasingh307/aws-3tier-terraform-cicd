@@ -1,0 +1,17 @@
+misconfigurations:
+  - id: AWS-0132
+    paths:
+      - bootstrap/main.tf
+    statement: Remote state bucket uses SSE-S3 (AES256) encryption at rest to avoid fixed monthly KMS CMK charges in this environment.
+  - id: AWS-0053
+    paths:
+      - modules/compute/main.tf
+    statement: Application Load Balancer is intentionally internet-facing as the public entry point for the 3-tier architecture.
+  - id: AWS-0054
+    paths:
+      - modules/compute/main.tf
+    statement: Dev environment serves HTTP on port 80 because no custom domain or ACM TLS certificate is attached; production enforces HTTPS with port 80 redirect.
+  - id: AWS-0104
+    paths:
+      - modules/compute/main.tf
+    statement: Private application instances require outbound HTTPS (443) via the NAT Gateway to install Amazon Linux packages from CDN-backed repositories.

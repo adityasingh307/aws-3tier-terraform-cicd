@@ -50,6 +50,7 @@ jobs:
           scan-type: config
           scan-ref: .
           severity: HIGH,CRITICAL
+          trivyignores: .trivyignore
           exit-code: "1"
           hide-progress: true
 
