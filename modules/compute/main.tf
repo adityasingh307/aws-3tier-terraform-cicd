@@ -108,6 +108,9 @@ resource "aws_launch_template" "app" {
   image_id               = data.aws_ssm_parameter.al2023.value
   instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.app.id]
+  iam_instance_profile {
+    name = aws_iam_instance_profile.app.name
+  }
   update_default_version = true
 
   block_device_mappings {
