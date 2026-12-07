@@ -1,0 +1,68 @@
+name: Terraform CD (dev)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Terraform action to execute on dev"
+        required: true
+        default: "apply"
+        type: choice
+        options:
+          - apply
+          - destroy
+
+concurrency:
+  group: terraform-dev
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-or-destroy:
+    name: Terraform ${{ inputs.action }} (dev)
+    runs-on: ubuntu-latest
+    environment: dev
+    defaults:
+      run:
+        working-directory: envs/dev
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure AWS credentials via environment-scoped OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+          mask-aws-account-id: true
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Terraform Plan (apply)
+        if: inputs.action == 'apply'
+        run: terraform plan -out=tfplan -no-color -input=false
+
+      - name: Terraform Apply
+        if: inputs.action == 'apply'
+        run: terraform apply -auto-approve -no-color -input=false tfplan
+
+      - name: Write Deployment Summary
+        if: inputs.action == 'apply'
+        run: |
+          {
+            echo "## Dev Deployment Complete"
+            echo "- **ALB URL:** $(terraform output -raw alb_url)"
+            echo "- **ASG Name:** $(terraform output -raw asg_name)"
+            echo "- **RDS Endpoint:** \`$(terraform output -raw db_endpoint)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Terraform Destroy
+        if: inputs.action == 'destroy'
+        run: terraform destroy -auto-approve -no-color -input=false
