@@ -1,0 +1,32 @@
+name: Infracost FinOps Estimate
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  infracost:
+    name: Estimate AWS Cost Diff
+    runs-on: ubuntu-latest
+    container: ghcr.io/infracost/ci:2
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      INFRACOST_CLI_AUTHENTICATION_TOKEN: ${{ secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Checkout PR head branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+
+      - name: Post Infracost PR comment
+        run: infracost-ci diff --base-path base --head-path head
